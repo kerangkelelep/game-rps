@@ -1,117 +1,88 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Suit Jepang - Rock Paper Scissors</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif}
-    body{background:linear-gradient(135deg,#1e293b,#0f172a);color:#f1f5f9;display:flex;align-items:center;justify-content:center;height:100vh;}
-    .container{background:#1e293b;border-radius:16px;padding:30px;box-shadow:0 10px 40px rgba(0,0,0,0.5);max-width:500px;width:90%;text-align:center}
-    h1{font-size:1.5rem;margin-bottom:10px;color:#38bdf8}
-    p{font-size:0.9rem;color:#94a3b8;margin-bottom:20px}
-    .choices{display:flex;justify-content:space-around;margin-top:20px}
-    .choice-btn{background:#0f172a;border:none;border-radius:12px;padding:20px 25px;color:#f1f5f9;font-size:2rem;cursor:pointer;transition:0.2s ease;}
-    .choice-btn:hover{transform:scale(1.1);background:#334155;}
-    .result{margin-top:25px;font-size:1.2rem;font-weight:600;padding:10px;border-radius:10px;display:inline-block;}
-    .win{background:#10b981;color:#022c22;}
-    .lose{background:#ef4444;color:#2e0707;}
-    .draw{background:#facc15;color:#422006;}
-    .scoreboard{display:flex;justify-content:space-around;margin-top:25px;font-size:0.95rem;}
-    .score{background:#0f172a;padding:10px 15px;border-radius:10px;}
-    .score b{font-size:1.3rem;display:block;margin-top:5px;color:#38bdf8}
-    .actions{margin-top:25px;display:flex;justify-content:center;gap:10px}
-    button.action{padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-size:0.9rem}
-    button.reset{background:#ef4444;color:white}
-    button.info{background:#38bdf8;color:#0f172a}
-    @media(max-width:480px){.choice-btn{padding:15px;font-size:1.5rem}}
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>Suit Jepang (Rock – Paper – Scissors)</h1>
-    <p>Pilih salah satu untuk melawan komputer!</p>
-    <div class="choices">
-      <button class="choice-btn" data-move="rock">✊</button>
-      <button class="choice-btn" data-move="paper">✋</button>
-      <button class="choice-btn" data-move="scissors">✌️</button>
-    </div>
-    <div id="result" class="result" style="margin-top:20px;">Mulai bermain!</div>
-    <div class="scoreboard">
-      <div class="score">Player<b id="playerScore">0</b></div>
-      <div class="score">Draw<b id="drawScore">0</b></div>
-      <div class="score">Komputer<b id="computerScore">0</b></div>
-    </div>
-    <div class="actions">
-      <button class="action reset" id="resetBtn">Reset</button>
-      <button class="action info" id="infoBtn">Aturan</button>
-    </div>
-  </div>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+}
 
-  <script>
-    const moves = ['rock','paper','scissors'];
-    const winMap = { rock:'scissors', paper:'rock', scissors:'paper'};
-    const resultBox = document.getElementById('result');
-    const playerScoreEl = document.getElementById('playerScore');
-    const computerScoreEl = document.getElementById('computerScore');
-    const drawScoreEl = document.getElementById('drawScore');
+body {
+  background: linear-gradient(135deg, #141E30, #243B55);
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 20px;
+}
 
-    let scores = { player:0, computer:0, draw:0 };
+header h1 {
+  font-size: 2em;
+  margin-bottom: 5px;
+}
 
-    function randomMove(){return moves[Math.floor(Math.random()*3)]}
+header p {
+  color: #ccc;
+  margin-bottom: 20px;
+}
 
-    function decide(p,c){
-      if(p===c) return 'draw';
-      if(winMap[p]===c) return 'win';
-      return 'lose';
-    }
+#game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 800px;
+}
 
-    function play(move){
-      const comp = randomMove();
-      const outcome = decide(move, comp);
+.game-card {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 15px;
+  padding: 20px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.3s;
+}
 
-      if(outcome==='win'){
-        scores.player++;
-        resultBox.textContent=`Kamu MENANG! ${emoji(move)} vs ${emoji(comp)}`;
-        resultBox.className='result win';
-      }else if(outcome==='lose'){
-        scores.computer++;
-        resultBox.textContent=`Kamu KALAH! ${emoji(move)} vs ${emoji(comp)}`;
-        resultBox.className='result lose';
-      }else{
-        scores.draw++;
-        resultBox.textContent=`SERI! ${emoji(move)} vs ${emoji(comp)}`;
-        resultBox.className='result draw';
-      }
-      updateScore();
-    }
+.game-card:hover {
+  background: rgba(255,255,255,0.2);
+  transform: scale(1.05);
+}
 
-    function emoji(move){return {rock:'✊',paper:'✋',scissors:'✌️'}[move]}
+#game-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 800px;
+  margin-top: 30px;
+}
 
-    function updateScore(){
-      playerScoreEl.textContent=scores.player;
-      computerScoreEl.textContent=scores.computer;
-      drawScoreEl.textContent=scores.draw;
-    }
+.hidden {
+  display: none;
+}
 
-    document.querySelectorAll('.choice-btn').forEach(btn=>{
-      btn.addEventListener('click',()=>{
-        play(btn.dataset.move);
-      });
-    });
+iframe {
+  width: 100%;
+  height: 500px;
+  border-radius: 10px;
+  border: none;
+  margin-top: 10px;
+}
 
-    document.getElementById('resetBtn').addEventListener('click',()=>{
-      if(confirm('Reset skor?')){
-        scores={player:0,computer:0,draw:0};
-        updateScore();
-        resultBox.textContent='Skor direset!';
-        resultBox.className='result';
-      }
-    });
+#back-btn {
+  align-self: flex-start;
+  padding: 8px 16px;
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4b2b;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.3s;
+}
 
-    document.getElementById('infoBtn').addEventListener('click',()=>{
-      alert('Aturan:\n✊ Batu mengalahkan ✌️ Gunting\n✋ Kertas mengalahkan ✊ Batu\n✌️ Gunting mengalahkan ✋ Kertas');
-    });
-  </script>
-</body>
-</html>
+#back-btn:hover {
+  background: #ff6a4d;
+}
