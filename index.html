@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rock - Paper - Scissors (Suit Jepang)</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --win:#10b981; --lose:#ef4444; --draw:#f59e0b;
+      --glass: rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071024 0%,var(--bg) 100%);color:#e6eef6;padding:22px}
+    .wrap{width:100%;max-width:760px;background:var(--card);border-radius:14px;padding:20px;box-shadow:0 6px 30px rgba(2,6,23,0.6)}
+    header{display:flex;align-items:center;gap:12px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:6px 0 16px;color:var(--muted);font-size:13px}
+
+    .board{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+    .panel{background:var(--glass);padding:14px;border-radius:10px;text-align:center}
+    .panel h2{margin:0 0 8px;font-size:14px}
+    .choice{font-size:46px;height:74px;display:flex;align-items:center;justify-content:center}
+    .label{color:var(--muted);font-size:13px}
+
+    .vs{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+    .result{font-weight:700;padding:8px 12px;border-radius:999px}
+    .controls{display:flex;gap:8px;justify-content:center;margin-top:12px}
+
+    .btn{background:transparent;color:inherit;padding:8px 12px;border:1px solid rgba(255,255,255,0.06);border-radius:8px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#7c3aed);color:#031025;border:none}
+    .btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,0.04)}
+
+    .moves{display:flex;gap:12px;justify-content:center;margin-top:16px}
+    .move-btn{width:110px;height:110px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+    .move-btn:active{transform:translateY(2px)}
+    .move-btn:hover{box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    .move-emoji{font-size:36px}
+    .move-name{font-size:13px;color:var(--muted)}
+
+    .scoreboard{display:flex;gap:8px;justify-content:center;margin-top:12px}
+    .score{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .score b{display:block;font-size:18px}
+
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}
+
+    /* result colors */
+    .result.win{background:linear-gradient(90deg,var(--win),#34d399);color:#032015}
+    .result.lose{background:linear-gradient(90deg,var(--lose),#f97316);color:#2b0303}
+    .result.draw{background:linear-gradient(90deg,var(--draw),#fbbf24);color:#2b1500}
+
+    /* responsive */
+    @media (max-width:640px){
+      .board{grid-template-columns:1fr;}
+      .moves{flex-wrap:wrap}
+      .move-btn{width:100px;height:100px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div style="width:44px;height:44px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700">RPS</div>
+      <div>
+        <h1>Rock — Paper — Scissors (Suit Jepang) — Player vs Komputer</h1>
+        <p class="lead">Klik salah satu gerakan untuk bermain. Hasil langsung muncul: Menang / Kalah / Seri. Skor otomatis tercatat.</p>
+      </div>
+    </header>
+
+    <div class="board" style="margin-top:14px">
+      <div class="panel" aria-live="polite">
+        <h2>Player</h2>
+        <div id="playerChoice" class="choice" aria-hidden="true">—</div>
+        <div class="label">Pilihan kamu</div>
+      </div>
+
+      <div style="text-align:center">
+        <div class="vs">
+          <div id="resultBox" class="result" style="min-width:160px">Mulai Bermain</div>
+          <div style="color:var(--muted);font-size:13px">Komputer akan memilih secara acak</div>
+        </div>
+        <div class="controls">
+          <button id="btnRestart" class="btn ghost" title="Reset skor">Reset Skor</button>
+          <button id="btnHints" class="btn" title="Tampilkan aturan singkat">Aturan</button>
+        </div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <h2>Komputer</h2>
+        <div id="computerChoice" class="choice" aria-hidden="true">—</div>
+        <div class="label">Pilihan komputer</div>
+      </div>
+    </div>
+
+    <div class="moves" role="toolbar" aria-label="Gerakan">
+      <button class="move-btn" data-move="rock" aria-pressed="false">
+        <div class="move-emoji">✊</div>
+        <div class="move-name">Batu (Rock)</div>
+      </button>
+
+      <button class="move-btn" data-move="paper" aria-pressed="false">
+        <div class="move-emoji">✋</div>
+        <div class="move-name">Kertas (Paper)</div>
+      </button>
+
+      <button class="move-btn" data-move="scissors" aria-pressed="false">
+        <div class="move-emoji">✌️</div>
+        <div class="move-name">Gunting (Scissors)</div>
+      </button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score"><span>Player</span><b id="scorePlayer">0</b></div>
+      <div class="score"><span>Draw</span><b id="scoreDraw">0</b></div>
+      <div class="score"><span>Komputer</span><b id="scoreComputer">0</b></div>
+    </div>
+
+    <footer>
+      <div id="lastTime">Terakhir: -</div>
+      <div>Versi: 1.0 — Simple JS</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Variables & state ---
+    const moves = ['rock','paper','scissors'];
+    const winMap = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+
+    const playerChoiceEl = document.getElementById('playerChoice');
+    const computerChoiceEl = document.getElementById('computerChoice');
+    const resultBox = document.getElementById('resultBox');
+    const scorePlayer = document.getElementById('scorePlayer');
+    const scoreComputer = document.getElementById('scoreComputer');
+    const scoreDraw = document.getElementById('scoreDraw');
+    const lastTime = document.getElementById('lastTime');
+
+    // load scores from localStorage (simple persistence)
+    const state = {
+      player: 0,
+      computer: 0,
+      draw: 0
+    };
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem('rps_state_v1');
+        if(raw){
+          const s = JSON.parse(raw);
+          state.player = s.player||0;
+          state.computer = s.computer||0;
+          state.draw = s.draw||0;
+        }
+      }catch(e){console.error('loadState error',e)}
+    }
+
+    function saveState(){
+      try{ localStorage.setItem('rps_state_v1', JSON.stringify(state)); }catch(e){console.error('saveState',e)}
+    }
+
+    function updateScores(){
+      scorePlayer.textContent = state.player;
+      scoreComputer.textContent = state.computer;
+      scoreDraw.textContent = state.draw;
+    }
+
+    // --- Utility ---
+    function randomMove(){
+      return moves[Math.floor(Math.random()*moves.length)];
+    }
+
+    function emojiFor(move){
+      if(!move) return '—';
+      return ({rock:'✊',paper:'✋',scissors:'✌️'})[move] || '—';
+    }
+
+    function nameFor(move){
+      return ({rock:'Batu',paper:'Kertas',scissors:'Gunting'})[move] || '';
+    }
+
+    function setChoice(el, move){
+      el.textContent = emojiFor(move) + (move ? ('  ' + nameFor(move)) : '');
+      el.setAttribute('data-move', move || '');
+    }
+
+    // --- Core Game Logic ---
+    function playRound(playerMove){
+      if(!moves.includes(playerMove)) return;
+
+      // show player choice
+      setChoice(playerChoiceEl, playerMove);
+
+      // simulate thinking: animate computer choice briefly
+      resultBox.textContent = 'Komputer memilih...';
+      resultBox.className = 'result';
+
+      // small animation: cycle computer emojis then pick
+      let cycles = 8; // number of quick cycles
+      const interval = 80; // ms per cycle
+      let i = 0;
+      const cycle = setInterval(()=>{
+        computerChoiceEl.textContent = emojiFor(moves[i % moves.length]);
+        i++;
+        cycles--;
+        if(cycles<=0){
+          clearInterval(cycle);
+          const comp = randomMove();
+          setChoice(computerChoiceEl, comp);
+          const outcome = decide(playerMove, comp);
+          applyOutcome(outcome);
+        }
+      }, interval);
+    }
+
+    function decide(p, c){
+      if(p === c) return 'draw';
+      // if the thing that p beats equals c, player wins
+      if(winMap[p] === c) return 'win';
+      return 'lose';
+    }
+
+    function applyOutcome(outcome){
+      const now = new Date();
+      lastTime.textContent = 'Terakhir: ' + now.toLocaleString();
+
+      if(outcome === 'win'){
+        state.player += 1;
+        resultBox.textContent = 'Kamu MENANG!';
+        resultBox.className = 'result win';
+      }else if(outcome === 'lose'){
+        state.computer += 1;
+        resultBox.textContent = 'Kamu KALAH!';
+        resultBox.className = 'result lose';
+      }else{
+        state.draw += 1;
+        resultBox.textContent = 'Hasil SERI.';
+        resultBox.className = 'result draw';
+      }
+
+      updateScores();
+      saveState();
+    }
+
+    // --- Init ---
+    loadState();
+    updateScores();
+
+    // attach events to move buttons
+    document.querySelectorAll('.move-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        // visual aria pressed
+        document.querySelectorAll('.move-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+        btn.setAttribute('aria-pressed','true');
+        const move = btn.dataset.move;
+        playRound(move);
+      });
+
+      // keyboard accessibility: Enter/Space
+      btn.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); }
+      });
+    });
+
+    // restart button
+    document.getElementById('btnRestart').addEventListener('click', ()=>{
+      if(confirm('Reset skor? (akan menghapus skor yang tersimpan)')){
+        state.player = 0; state.computer = 0; state.draw = 0;
+        saveState(); updateScores(); resultBox.textContent = 'Skor direset.'; resultBox.className='result';
+        setChoice(playerChoiceEl,null); setChoice(computerChoiceEl,null); lastTime.textContent = 'Terakhir: -';
+      }
+    });
+
+    // hints / aturan
+    document.getElementById('btnHints').addEventListener('click', ()=>{
+      alert('Aturan singkat:\n- Batu (Rock) mengalahkan Gunting (Scissors).\n- Gunting (Scissors) mengalahkan Kertas (Paper).\n- Kertas (Paper) mengalahkan Batu (Rock).\nKlik salah satu untuk bermain. Skor disimpan otomatis.');
+    });
+
+    // accessibility: allow keyboard 1-3 keys
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === '1') document.querySelector('[data-move="rock"]').click();
+      if(e.key === '2') document.querySelector('[data-move="paper"]').click();
+      if(e.key === '3') document.querySelector('[data-move="scissors"]').click();
+    });
+
+  </script>
+</body>
+</html>
